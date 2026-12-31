@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>fairshare</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <button id="lang" class="soft"></button>
+    <dialog id="log" class="glass">
+      <h2>Activity</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Who</th>
+            <th>What</th>
+            <th>When</th>
+          </tr>
+        </thead>
+        <tbody id="history"></tbody>
+      </table>
+      <div class="row">
+        <button id="newer" class="soft" aria-label="Newer">‹</button><span id="page"></span
+        ><button id="older" class="soft" aria-label="Older">›</button
+        ><button id="close-log">Close</button>
+      </div>
+    </dialog>
+    <dialog id="day" class="glass">
+      <h2 id="day-title"></h2>
+      <ul id="meetings"></ul>
+      <form id="meeting-form" class="stack">
+        <input type="hidden" name="date" /><input type="hidden" name="id" /><select
+          name="kind"
+          aria-label="Type"
+        >
+          <option>Meeting</option>
+          <option>Reminder</option>
+          <option>Deadline</option>
+          <option>Study</option></select
+        ><input name="title" placeholder="Title" required /><input
+          name="time"
+          type="time"
+          aria-label="Time"
+        /><button>Add</button><button type="button" id="close-day" class="soft">Close</button>
+      </form>
+    </dialog>
+    <dialog id="share" class="glass">
+      <div class="stack">
+        <h2>Share group</h2>
+        <label
+          >Invite link
+          <span class="row"
+            ><input id="share-link" readonly /><button data-copy="#share-link">Copy</button></span
+          ></label
+        ><label
+          >Group code
+          <span class="row"
+            ><input id="share-code" readonly /><button data-copy="#share-code">Copy</button></span
+          ></label
+        ><button id="close-share" class="soft">Close</button>
+      </div>
+    </dialog>
+    <dialog id="notes" class="glass">
+      <form id="notes-form" class="stack">
+        <h2 id="notes-title"></h2>
+        <input type="hidden" name="id" /><textarea
+          name="notes"
+          rows="6"
+          placeholder="Meeting notes"
+        ></textarea
+        ><input name="action" placeholder="Action item" /><span class="row"
+          ><select name="owner" aria-label="Owner"></select
+          ><button type="button" id="make-task" class="soft">Make task</button></span
+        ><button>Save</button><button type="button" data-close class="soft">Close</button>
+      </form>
+    </dialog>
+    <dialog id="finder" class="glass">
+      <div class="stack">
+        <h2>Find a time</h2>
+        <p>Click the times you are free.</p>
+        <div id="slots"></div>
+        <button data-close class="soft">Close</button>
+      </div>
+    </dialog>
+    <dialog id="away" class="glass">
+      <div class="stack">
+        <h2>Since you were away</h2>
+        <ul id="news"></ul>
+        <button data-close>Close</button>
+      </div>
+    </dialog>
+    <dialog id="settings" class="glass">
+      <div class="stack">
+        <h2>Group settings</h2>
+        <div id="owner-only" class="stack">
+          <form id="group-form" class="stack">
+            <input name="group" placeholder="Group name" required /><input
+              name="course"
+              placeholder="Course"
+              required
+            /><input name="due" type="date" aria-label="Project due date" /><button>Save</button>
+          </form>
+          <ul id="remove-list"></ul>
+          <button id="replace-code" type="button" class="soft">Replace group code</button>
+        </div>
+        <button id="leave-group" type="button" class="danger">Leave group</button
+        ><button data-close class="soft">Close</button>
+      </div>
+    </dialog>
+    <dialog id="edit" class="glass">
+      <form id="edit-form" class="stack">
+        <input type="hidden" name="id" /><label>Task <input name="title" required /></label
+        ><label
+          >Owner
+          <select name="owner"></select></label
+        ><label>Due date <input name="due" type="date" /></label><button>Save</button
+        ><button type="button" id="cancel" class="soft">Cancel</button>
+      </form>
+    </dialog>
+    <section id="login" class="screen center" hidden>
+      <div class="glass stack login">
+        <h2 id="login-title">Create your fairshare account</h2>
+        <form id="account-form" class="stack">
+          <input name="fullname" placeholder="Your name" autocomplete="name" required />
+          <input
+            name="id"
+            placeholder="Email or phone number (+1...)"
+            autocomplete="username"
+            required
+          />
+          <input
+            name="password"
+            type="password"
+            placeholder="Password (8+ characters)"
+            minlength="8"
+            required
+          />
+          <button id="account-button">Create account</button>
+        </form>
+        <form id="otp-form" class="stack" hidden>
+          <input name="token" inputmode="numeric" placeholder="Code" required /><button>
+            Verify
+          </button>
+        </form>
+        <button id="mode" type="button" class="soft">I already have an account</button>
+        <button id="forgot" type="button" class="soft">Forgot password?</button>
+        <form id="reset-form" class="stack" hidden>
+          <input
+            name="password"
+            type="password"
+            placeholder="New password (8+ characters)"
+            minlength="8"
+            autocomplete="new-password"
+            required
+          /><button>Save new password</button>
+        </form>
+        <p id="login-note" role="status"></p>
+      </div>
+    </section>
+
+    <section id="join" class="screen center">
+      <h1 class="logo" aria-label="fairshare"></h1>
+      <p class="slogan">Split the work, keep the friends.</p>
+      <div class="choices">
+        <button id="create">Create a group</button>
+        <button id="show-join" class="soft">Join a group</button>
+        <form id="join-form" class="stack" hidden>
+          <input
+            name="code"
+            placeholder="Group code"
+            required
+            minlength="8"
+            maxlength="20"
+          /><button>Join</button>
+        </form>
+        <p id="error" role="alert"></p>
+        <button id="sign-out" class="soft" hidden>Sign out</button>
+        <div id="projects" class="stack"></div>
+      </div>
+    </section>
+
+    <section id="setup" class="screen center" hidden>
+      <form id="setup-form" class="glass stack">
+        <h2 id="setup-title"></h2>
+        <p id="setup-course"></p>
+        <label class="new">Group name <input name="group" /></label>
+        <label class="new">Course <input name="course" /></label>
+        <label class="new">Project due date <input name="due" type="date" /></label>
+        <label>Your name <input name="user" required /></label>
+        <fieldset>
+          <legend>Your color</legend>
+          <div id="colors"></div>
+        </fieldset>
+        <button>Open planner</button>
+      </form>
+    </section>
+
+    <main id="app" class="screen" hidden>
+      <header class="glass">
+        <div>
+          <h1 id="name"></h1>
+          <p id="meta"></p>
+        </div>
+        <div class="head-end">
+          <p id="due"></p>
+          <button id="invite" class="soft">Share group</button
+          ><button id="alerts" class="soft">Enable alerts</button
+          ><button id="settings-button" class="soft" hidden>Settings</button
+          ><button id="leave" class="soft">My projects</button>
+        </div>
+      </header>
+
+      <div class="progress glass">
+        <div class="track"><div id="fill"></div></div>
+        <p id="progress-text"></p>
+      </div>
+      <div class="grid">
+        <section class="glass activity a-log">
+          <h2>Activity</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Who</th>
+                <th>What</th>
+                <th>When</th>
+              </tr>
+            </thead>
+            <tbody id="activity"></tbody>
+          </table>
+          <button id="see-all" class="soft">See all</button>
+        </section>
+        <section class="glass full a-mine">
+          <h2>My tasks</h2>
+          <ul id="mine"></ul>
+        </section>
+        <section class="glass a-members">
+          <h2>Members</h2>
+          <ul id="members"></ul>
+        </section>
+        <section class="glass a-cal">
+          <h2>Calendar</h2>
+          <div class="row">
+            <button id="prev" class="soft" aria-label="Previous month">‹</button><b id="month"></b
+            ><button id="next" class="soft" aria-label="Next month">›</button>
+          </div>
+          <div id="days"></div>
+          <button id="find-time" class="soft">Find a time</button>
+          <p class="legend">
+            <span style="--c: #4f6d96">Meeting</span><span style="--c: #b08a3e">Reminder</span
+            ><span style="--c: #8d6c84">Deadline</span><span style="--c: #56765f">Study</span
+            ><span style="--c: #b23a48">Project due</span>
+          </p>
+        </section>
+        <section class="glass wide a-tasks">
+          <h2>Tasks</h2>
+          <ul id="tasks"></ul>
+          <form id="task-form" class="row">
+            <input name="title" placeholder="Task" required /><select
+              name="owner"
+              aria-label="Owner"
+            ></select
+            ><input name="due" type="date" aria-label="Due date" /><button>Add</button>
+          </form>
+        </section>
+        <section class="glass a-files">
+          <h2>Files</h2>
+          <ul id="files"></ul>
+          <form id="file-form" class="stack">
+            <input name="title" placeholder="File name" required /><input
+              name="link"
+              type="url"
+              placeholder="https://"
+              required
+            />
+            <select name="kind" aria-label="File type">
+              <option value="">Detect type</option>
+              <option>Doc</option>
+              <option>Word</option>
+              <option>Slides</option>
+              <option>Sheet</option>
+              <option>PDF</option>
+              <option>Picture</option>
+              <option>Video</option>
+              <option>Link</option>
+            </select>
+            <p id="kind-note" role="alert" hidden>
+              File or link type not recognized. Please choose what it is.
+            </p>
+            <button>Add file</button>
+          </form>
+        </section>
+      </div>
+
+      <nav class="bottom">
+        <button data-tab="mine"><span>✅</span><b>My tasks</b></button>
+        <button data-tab="tasks"><span>📋</span><b>Tasks</b></button>
+        <button data-tab="cal"><span>📅</span><b>Calendar</b></button>
+        <button data-tab="files"><span>📎</span><b>Files</b></button>
+        <button data-tab="team"><span>👥</span><b>Team</b></button>
+      </nav>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+    <script src="config.js"></script>
+    <script src="js/i18n.js"></script>
+    <script src="js/core.js"></script>
+    <script src="js/database.js"></script>
+    <script src="js/items.js"></script>
+    <script src="js/render.js"></script>
+    <script src="js/activity.js"></script>
+    <script src="js/calendar.js"></script>
+    <script src="js/start.js"></script>
+    <script src="js/undo.js"></script>
+    <script src="js/event-notes.js"></script>
+    <script src="js/time-finder.js"></script>
+    <script src="js/away.js"></script>
+    <script src="js/alerts.js"></script>
+    <script src="js/projects.js"></script>
+    <script src="js/task-sources.js"></script>
+    <script src="js/hooks.js"></script>
+    <script src="js/phone-tabs.js"></script>
+    <script src="js/group-settings.js"></script>
+    <script src="js/names.js"></script>
+    <script src="js/file-types.js"></script>
+    <script src="js/initials.js"></script>
+    <script src="js/you.js"></script>
+    <script src="js/help.js"></script>
+    <script src="js/auth.js"></script>
+  </body>
+</html>
